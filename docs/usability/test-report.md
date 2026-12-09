@@ -58,6 +58,7 @@ Two Calvin students tested Usports on a phone using our [test script](test-scrip
 A pilot session found problems that we fixed before this test: past and cancelled games now stay out of the game list ([#118](https://github.com/trekkateer/usports/pull/118)), and the sign-up screen now lists every password rule ([#119](https://github.com/trekkateer/usports/pull/119)). The on-screen keyboard covering input boxes is still open ([#121](https://github.com/trekkateer/usports/issues/121)).
 
 ##  Fixed Before Session on Dec 7
+Between the December 4 and December 7 sessions, we fixed a crash when a saved sport has no skill level ([#122](https://github.com/trekkateer/usports/pull/122)) and added tasks for new features to the test script ([#123](https://github.com/trekkateer/usports/pull/123)).
 
 ## Final Observations
 
