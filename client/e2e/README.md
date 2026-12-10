@@ -47,7 +47,10 @@ Tests depend on these. If you rename one, update the tests in the same PR.
 | `min-players-input` | Host | Minimum players field |
 | `max-players-input` | Host | Maximum players field |
 | `create-game-button` | Host | Creates the game |
-| `venue-picker`, `custom-venue-input` | Host | Existing IDs from the host tests |
+| `venue-search-input` | Host | Venue search box |
+| `venue-option-<venue>` | Host | A venue suggestion, e.g. `venue-option-Van Noord Arena` |
+| `clear-venue-button` | Host | Clears the venue search box |
+| `custom-venue-input` | Host | Custom location name, shown after choosing `Custom location` |
 
 `<id>` is the game id, `<name>` the player's display name, `<level>` and
 `<sport>` the visible option text.
