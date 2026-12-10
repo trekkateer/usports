@@ -12,3 +12,6 @@ CLAUDE.md
 
 # Local Playwright MCP tool output (logs, page snapshots)
 .playwright-mcp/
+
+# local VSCode settings
+.vscode/
