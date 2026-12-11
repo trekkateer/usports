@@ -1,6 +1,6 @@
 import { Picker } from "@react-native-picker/picker";
-import { useState } from "react";
-import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { useMemo, useState } from "react";
+import { Keyboard, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Calendar } from "react-native-calendars";
 import { Stack, router } from "expo-router";
 import { useEvents } from "../context/EventContext";
@@ -37,6 +37,9 @@ export const CALVIN_VENUES = [
 
 export const VENUES = CALVIN_VENUES;
 
+// Always offered while searching, so a venue that isn't on the list can still be entered
+const CUSTOM_LOCATION = "Custom location";
+
 // Hours 1-12, quarter-hour slots, and player counts 2-30
 const HOURS = Array.from({ length: 12 }, (_, i) => i + 1);
 const MINUTES = ["00", "15", "30", "45"];
@@ -67,7 +70,8 @@ export default function CreateScreen() {
 
   // One piece of state per field
   const [sport, setSport] = useState(SPORTS[0]);
-  const [venue, setVenue] = useState(CALVIN_VENUES[0]);
+  const [venue, setVenue] = useState("");
+  const [venueQuery, setVenueQuery] = useState("");
   const [customVenue, setCustomVenue] = useState("");
   const [description, setDescription] = useState("");
   const [date, setDate] = useState(today);
@@ -80,16 +84,51 @@ export default function CreateScreen() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Suggested venues for the text typed so far. None until two characters have
+  // been typed, and none once a venue is chosen.
+  const venueResults = useMemo(() => {
+    const query = venueQuery.trim().toLowerCase();
+    if (venue !== "" || query.length < 2) return [];
+    const matches = CALVIN_VENUES.filter(
+      (option) => option !== CUSTOM_LOCATION && option.toLowerCase().includes(query),
+    );
+    return [...matches, CUSTOM_LOCATION];
+  }, [venueQuery, venue]);
+
+  // Any edit to the text un-chooses the venue so the user can search again
+  const handleVenueChange = (text: string) => {
+    setVenue("");
+    setVenueQuery(text);
+  };
+
+  // Sets the venue and fills the textbox with it
+  const chooseVenue = (option: string) => {
+    setVenue(option);
+    setVenueQuery(option);
+    Keyboard.dismiss();
+  };
+
+  // Clears the chosen venue and the search text
+  const resetVenue = () => {
+    setVenue("");
+    setVenueQuery("");
+  };
+
   // Combine the separate date and time selections into the single ISO string
   const handleSubmit = async () => {
     setErrorMessage(null);
 
+    if (!venue) {
+      setErrorMessage("Please choose a venue");
+      return;
+    }
+
     const finalVenue =
-      venue === "Custom location"
+      venue === CUSTOM_LOCATION
         ? customVenue.trim()
         : venue;
 
-    if (venue === "Custom location" && !finalVenue) {
+    if (venue === CUSTOM_LOCATION && !finalVenue) {
       setErrorMessage("Please specify a custom location");
       return;
     }
@@ -177,7 +216,7 @@ export default function CreateScreen() {
         }}
       />
 
-      {/* Sport as a grid of toggle buttons, venue as a dropdown, and description as a plain old textbox */}
+      {/* Sport as a grid of toggle buttons, venue as a search box, and description as a plain old textbox */}
       <View style={[commonStyles.card, styles.card]}>
         <Text style={styles.label}>Sport</Text>
         <ScrollView
@@ -209,20 +248,46 @@ export default function CreateScreen() {
         </ScrollView>
 
         <Text style={styles.label}>Venue</Text>
-        <View style={styles.dropdownWrapper}>
-          <Picker
-            testID="venue-picker"
-            selectedValue={venue}
-            onValueChange={(val) => setVenue(val)}
-            itemStyle={styles.dropdownPickerItem}
-          >
-            {CALVIN_VENUES.map((option) => (
-              <Picker.Item key={option} label={option} value={option} />
-            ))}
-          </Picker>
+        <View style={styles.textInputWrapper}>
+          <View style={styles.textInputRow}>
+            {/* selectTextOnFocus highlights a chosen venue so typing replaces it */}
+            <TextInput
+              testID="venue-search-input"
+              style={[styles.textInput, { flex: 1 }]}
+              value={venueQuery}
+              onChangeText={handleVenueChange}
+              selectTextOnFocus
+              placeholder="Start typing a venue..."
+              placeholderTextColor={colors.textMuted}
+            />
+            {venueQuery !== "" && (
+              <Pressable
+                testID="clear-venue-button"
+                onPress={resetVenue}
+                style={styles.clearButton}
+                accessibilityLabel="Clear venue"
+              >
+                <Text style={styles.clearButtonText}>✕</Text>
+              </Pressable>
+            )}
+          </View>
+          {venueResults.length > 0 && (
+            <View style={styles.venueResults}>
+              {venueResults.map((option) => (
+                <Pressable
+                  key={option}
+                  testID={`venue-option-${option}`}
+                  onPress={() => chooseVenue(option)}
+                  style={styles.Button}
+                >
+                  <Text style={styles.ButtonText}>{option}</Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
         </View>
 
-        {venue === "Custom location" && (
+        {venue === CUSTOM_LOCATION && (
           <View style={styles.customLocationContainer}>
             <Text style={styles.customLocationPrompt}>Specify Custom Location</Text>
             <View style={styles.textInputWrapper}>
@@ -408,26 +473,12 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
   },
 
-  // Dropdown selector
-  dropdownWrapper: {
-    borderWidth: 1,
-    borderColor: colors.inputBorder,
-    borderRadius: 8,
-    overflow: "hidden",
-    backgroundColor: colors.surface,
-    ...Platform.select({
-      ios: { height: 120 },
-      default: {},
-    }),
-  },
-  dropdownPickerItem: {
-    fontSize: 16,
-    color: colors.textPrimary,
-    ...Platform.select({
-      ios: { height: 120 },
-      default: {},
-    }),
-  },
+  textInputRow: { flexDirection: "row", alignItems: "center" },
+  clearButton: { paddingHorizontal: 12, paddingVertical: 8 },
+  clearButtonText: { fontSize: 16, color: colors.textSecondary },
+
+  // Venue search suggestions
+  venueResults: { gap: 6, padding: 8, paddingTop: 0 },
   customLocationContainer: {
     marginTop: 8,
     gap: 6,

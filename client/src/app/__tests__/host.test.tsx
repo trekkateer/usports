@@ -54,6 +54,20 @@ const mockServerEvents: eventApi.ServerEvent[] = [
   },
 ];
 
+// Types into the venue search box and taps the matching suggestion
+const chooseVenue = async (
+  screen: Awaited<ReturnType<typeof render>>,
+  query: string,
+  option: string,
+) => {
+  await act(async () => {
+    fireEvent.changeText(screen.getByTestId("venue-search-input"), query);
+  });
+  await act(async () => {
+    fireEvent.press(screen.getByTestId(`venue-option-${option}`));
+  });
+};
+
 const renderWithProviders = async (component: React.ReactElement) => {
   return await render(
     <ProfileProvider>
@@ -108,14 +122,16 @@ describe("CreateScreen", () => {
       return null;
     };
 
-    const { getByText } = await renderWithProviders(
+    const screen = await renderWithProviders(
       <>
         <EventsHelper />
         <CreateScreen />
       </>,
     );
+    const { getByText } = screen;
 
     await waitFor(() => expect(events.length).toBeGreaterThan(0));
+    await chooseVenue(screen, "spoel", "Spoelhof Fieldhouse");
     const initialCount = events.length;
 
     await fireEvent.press(getByText("Create Game"));
@@ -126,6 +142,7 @@ describe("CreateScreen", () => {
     expect(newEvent.joinedCount).toBe(1);
     expect(newEvent.roster).toEqual(["You"]);
     expect(newEvent.sport).toBe("Basketball");
+    expect(newEvent.venue).toBe("Spoelhof Fieldhouse");
     expect(newEvent.skillLevel).toBe("Intermediate");
     expect(eventApi.createEventApi).toHaveBeenCalled();
   });
@@ -137,14 +154,16 @@ describe("CreateScreen", () => {
       return null;
     };
 
-    const { getByText } = await renderWithProviders(
+    const screen = await renderWithProviders(
       <>
         <EventsHelper />
         <CreateScreen />
       </>,
     );
+    const { getByText } = screen;
 
     await waitFor(() => expect(events.length).toBeGreaterThan(0));
+    await chooseVenue(screen, "spoel", "Spoelhof Fieldhouse");
 
     await fireEvent.press(getByText("Create Game"));
 
@@ -170,13 +189,60 @@ describe("CreateScreen", () => {
     expect(router.replace).toHaveBeenCalledWith("/(tabs)");
   });
 
+  it("suggests matching venues after two characters are typed", async () => {
+    const screen = await renderWithProviders(<CreateScreen />);
+    const { getByTestId, queryByTestId, findByText } = screen;
+    expect(await findByText("Venue")).toBeTruthy();
+
+    // One character is not enough to search
+    await act(async () => {
+      fireEvent.changeText(getByTestId("venue-search-input"), "v");
+    });
+    expect(queryByTestId("venue-option-Van Noord Arena")).toBeNull();
+
+    // Matching ignores case and works anywhere in the name
+    await act(async () => {
+      fireEvent.changeText(getByTestId("venue-search-input"), "ARENA");
+    });
+    expect(getByTestId("venue-option-Van Noord Arena")).toBeTruthy();
+    expect(queryByTestId("venue-option-Spoelhof Fieldhouse")).toBeNull();
+    expect(getByTestId("venue-option-Custom location")).toBeTruthy();
+
+    // Choosing a venue fills the box and hides the suggestions
+    await act(async () => {
+      fireEvent.press(getByTestId("venue-option-Van Noord Arena"));
+    });
+    expect(getByTestId("venue-search-input").props.value).toBe("Van Noord Arena");
+    expect(queryByTestId("venue-option-Van Noord Arena")).toBeNull();
+
+    // The clear button empties the box
+    await act(async () => {
+      fireEvent.press(getByTestId("clear-venue-button"));
+    });
+    expect(getByTestId("venue-search-input").props.value).toBe("");
+  });
+
+  it("shows validation error when no venue is chosen", async () => {
+    const { getByText, findByTestId } = await renderWithProviders(<CreateScreen />);
+
+    await findByTestId("create-game-button");
+    await act(async () => {
+      fireEvent.press(getByText("Create Game"));
+    });
+
+    const errorMessage = await findByTestId("error-message");
+    expect(errorMessage).toHaveTextContent("Please choose a venue");
+    expect(eventApi.createEventApi).not.toHaveBeenCalled();
+  });
+
   it("shows custom location input when 'Custom location' is selected", async () => {
-    const { getByTestId, queryByTestId, findByText } = await renderWithProviders(<CreateScreen />);
+    const screen = await renderWithProviders(<CreateScreen />);
+    const { getByTestId, queryByTestId, findByText } = screen;
 
     expect(await findByText("Venue")).toBeTruthy();
     expect(queryByTestId("custom-venue-input")).toBeNull();
 
-    fireEvent(getByTestId("venue-picker"), "valueChange", "Custom location");
+    await chooseVenue(screen, "pond", "Custom location");
 
     await waitFor(() => {
       expect(getByTestId("custom-venue-input")).toBeTruthy();
@@ -190,16 +256,17 @@ describe("CreateScreen", () => {
       return null;
     };
 
-    const { getByTestId, getByText, getByPlaceholderText } = await renderWithProviders(
+    const screen = await renderWithProviders(
       <>
         <EventsHelper />
         <CreateScreen />
       </>,
     );
+    const { getByTestId, getByText, getByPlaceholderText } = screen;
 
     await waitFor(() => expect(events.length).toBeGreaterThan(0));
 
-    fireEvent(getByTestId("venue-picker"), "valueChange", "Custom location");
+    await chooseVenue(screen, "Seminary Pond", "Custom location");
 
     await waitFor(() => expect(getByTestId("custom-venue-input")).toBeTruthy());
     const customInput = getByTestId("custom-venue-input");
@@ -222,9 +289,11 @@ describe("CreateScreen", () => {
   });
 
   it("shows validation error and prevents submission when minimum players exceeds maximum players", async () => {
-    const { getByTestId, getByText, findByTestId } = await renderWithProviders(<CreateScreen />);
+    const screen = await renderWithProviders(<CreateScreen />);
+    const { getByTestId, getByText, findByTestId } = screen;
 
     await findByTestId("create-game-button");
+    await chooseVenue(screen, "spoel", "Spoelhof Fieldhouse");
 
     await act(async () => {
       fireEvent.changeText(getByTestId("min-players-input"), "12");
@@ -242,9 +311,11 @@ describe("CreateScreen", () => {
   });
 
   it("shows validation error and prevents submission when selected date is in the past", async () => {
-    const { getByTestId, getByText, findByTestId } = await renderWithProviders(<CreateScreen />);
+    const screen = await renderWithProviders(<CreateScreen />);
+    const { getByTestId, getByText, findByTestId } = screen;
 
     await findByTestId("create-game-button");
+    await chooseVenue(screen, "spoel", "Spoelhof Fieldhouse");
 
     await act(async () => {
       fireEvent(getByTestId("event-calendar"), "dayPress", { dateString: "2020-01-01" });
@@ -261,13 +332,12 @@ describe("CreateScreen", () => {
   });
 
   it("shows validation error when custom location is selected but not specified", async () => {
-    const { getByTestId, getByText, findByTestId } = await renderWithProviders(<CreateScreen />);
+    const screen = await renderWithProviders(<CreateScreen />);
+    const { getByText, findByTestId } = screen;
 
     await findByTestId("create-game-button");
 
-    await act(async () => {
-      fireEvent(getByTestId("venue-picker"), "valueChange", "Custom location");
-    });
+    await chooseVenue(screen, "pond", "Custom location");
     await act(async () => {
       fireEvent.press(getByText("Create Game"));
     });
@@ -282,8 +352,10 @@ describe("CreateScreen", () => {
       new Error("Invalid event data"),
     );
 
-    const { findByTestId, getByText } = await renderWithProviders(<CreateScreen />);
+    const screen = await renderWithProviders(<CreateScreen />);
+    const { findByTestId, getByText } = screen;
     await findByTestId("create-game-button");
+    await chooseVenue(screen, "spoel", "Spoelhof Fieldhouse");
 
     await act(async () => {
       fireEvent.press(getByText("Create Game"));
@@ -300,8 +372,10 @@ describe("CreateScreen", () => {
       new Error("Internal server error"),
     );
 
-    const { findByTestId, getByText } = await renderWithProviders(<CreateScreen />);
+    const screen = await renderWithProviders(<CreateScreen />);
+    const { findByTestId, getByText } = screen;
     await findByTestId("create-game-button");
+    await chooseVenue(screen, "spoel", "Spoelhof Fieldhouse");
 
     await act(async () => {
       fireEvent.press(getByText("Create Game"));

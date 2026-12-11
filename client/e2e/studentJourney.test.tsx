@@ -55,6 +55,8 @@ describe("student journey", () => {
 
     await act(async () => router.push("/host"));
     await press(app.getByTestId("sport-option-Soccer"));
+    await fireEvent.changeText(app.getByTestId("venue-search-input"), "zuid");
+    await press(app.getByTestId("venue-option-Zuidema Soccer Stadium"));
     await act(async () => {
       fireEvent(app.getByTestId("event-calendar"), "dayPress", { dateString: tomorrowDate });
     });
