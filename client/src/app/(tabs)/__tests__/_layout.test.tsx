@@ -5,7 +5,7 @@
 import React from "react";
 import { fireEvent } from "@testing-library/react-native";
 import { Text } from "react-native";
-import { renderRouter } from "expo-router/testing-library";
+import { act, renderRouter } from "expo-router/testing-library";
 import TabsLayout from "../_layout";
 
 // Who's signed in on this device, chosen per test
@@ -97,7 +97,9 @@ describe("TabsLayout", () => {
     const app = await openProfileDirectly();
 
     expect(app.getByText("Host")).toBeTruthy();
-    fireEvent.press(await app.findByTestId("tab-add"));
+    await act(async () => {
+      fireEvent.press(app.getByTestId("tab-add"));
+    });
 
     expect(await app.findByText("Host a Game screen")).toBeTruthy();
   });
