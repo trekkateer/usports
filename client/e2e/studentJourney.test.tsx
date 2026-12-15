@@ -69,6 +69,8 @@ describe("student journey", () => {
     expect(newGame.host).toBe("Taylor");
     expect(await app.findByTestId(`game-card-${newGame.id}`)).toBeTruthy();
     expect(app.getByTestId(`game-card-headcount-${newGame.id}`)).toHaveTextContent("1/2 joined");
+    expect(app.getByTestId(`game-card-hosting-${newGame.id}`)).toHaveTextContent("You're hosting");
+    expect(app.queryByTestId("game-card-hosting-1")).toBeNull();
 
     // --- Student two opens the app and finds the same game ---
     await switchStudent(jordan);
@@ -76,6 +78,7 @@ describe("student journey", () => {
     expect(await app.findByTestId(`game-card-headcount-${newGame.id}`)).toHaveTextContent(
       "1/2 joined",
     );
+    expect(app.queryByTestId(`game-card-hosting-${newGame.id}`)).toBeNull();
 
     // --- ...joins it and watches the count go up ---
     await press(app.getByTestId(`game-card-${newGame.id}`));

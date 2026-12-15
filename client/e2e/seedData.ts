@@ -14,6 +14,7 @@ export function getSeedEvents(): ServerEvent[] {
   return [
     {
       id: "1",
+      hostId: "host-john",
       name: "John D.'s Basketball Game",
       sport: "Basketball",
       venue: "Spoelhof Fieldhouse",
@@ -28,6 +29,7 @@ export function getSeedEvents(): ServerEvent[] {
     },
     {
       id: "2",
+      hostId: "host-alex",
       name: "Alex B.'s Soccer Game",
       sport: "Soccer",
       venue: "Gainey Athletic Complex",

@@ -109,6 +109,7 @@ export function createFakeApi() {
       const created: ServerEvent = {
         ...body,
         id: String(nextId++),
+        hostId: userId,
         name: `${body.host}'s ${body.sport} Game`,
         joinedCount: 1,
         status: "open",
