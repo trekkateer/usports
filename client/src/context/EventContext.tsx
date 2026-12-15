@@ -22,6 +22,7 @@ import { ProfileContext, SkillLevel } from "./ProfileContext";
 // Define the shape of our Event data
 export type Event = {
   id: string;
+  hostId: string;
   name: string;
   sport: string;
   venue: string;
@@ -64,6 +65,7 @@ const EventContext = createContext<EventContextType | undefined>(undefined);
 function toClientEvent(
   serverEvent: ServerEvent,
   currentUser: string,
+  currentUserId: string,
   createdEventIds: Set<string>,
 ): Event {
   // Treat capacity as authoritative even if the stored status has not refreshed yet.
@@ -71,7 +73,7 @@ function toClientEvent(
     serverEvent.status === "full" ||
     (serverEvent.maxPlayers !== undefined &&
       serverEvent.joinedCount >= serverEvent.maxPlayers);
-  const isHost = serverEvent.host === currentUser;
+  const isHost = serverEvent.hostId === currentUserId;
   const isCreated = createdEventIds.has(serverEvent.id);
   const isInRoster = serverEvent.roster.includes(currentUser);
 
@@ -108,7 +110,7 @@ export function EventProvider({
       const serverEvents = await fetchEvents(filters);
       setEvents(
         serverEvents.map((e) =>
-          toClientEvent(e, currentUser, createdEventIdsRef.current),
+          toClientEvent(e, currentUser, currentUserId, createdEventIdsRef.current),
         ),
       );
     } catch (err) {
@@ -119,7 +121,7 @@ export function EventProvider({
     } finally {
       setLoading(false);
     }
-  }, [currentUser]);
+  }, [currentUser, currentUserId]);
 
   useEffect(() => {
     if (!initialEvents) {
@@ -158,6 +160,7 @@ export function EventProvider({
             ? toClientEvent(
                 updatedServerEvent,
                 currentUser,
+                currentUserId,
                 createdEventIdsRef.current,
               )
             : e,
@@ -195,6 +198,7 @@ export function EventProvider({
       const newEvent = toClientEvent(
         createdServerEvent,
         currentUser,
+        currentUserId,
         createdEventIdsRef.current,
       );
 

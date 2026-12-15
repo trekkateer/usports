@@ -6,6 +6,7 @@ import { authHeaders, forgetSignInIfRejected } from "./session";
 
 export type ServerEvent = {
   id: string;
+  hostId: string;
   name: string;
   sport: string;
   venue: string;

@@ -2,12 +2,14 @@ import { act, render, renderHook, waitFor } from "@testing-library/react-native"
 import React from "react";
 import * as eventApi from "../../api/events";
 import { EventProvider, useEvents } from "../EventContext";
+import { ProfileProvider } from "../ProfileContext";
 
 jest.mock("../../api/events");
 
 const mockServerEvents: eventApi.ServerEvent[] = [
   {
     id: "1",
+    hostId: "host-john",
     name: "John D.'s Basketball Game",
     sport: "Basketball",
     venue: "Spoelhof Fieldhouse",
@@ -28,6 +30,7 @@ const mockServerEvents: eventApi.ServerEvent[] = [
   },
   {
     id: "2",
+    hostId: "host-alex",
     name: "Alex B.'s Soccer Game",
     sport: "Soccer",
     venue: "Gainey Athletic Complex",
@@ -72,6 +75,7 @@ describe("EventContext", () => {
         return {
           ...input,
           id: "3",
+          hostId: "11111111-1111-1111-1111-111111111111",
           name: `${input.host}'s ${input.sport} Game`,
           joinedCount: 1,
           roster: [input.host],
@@ -330,5 +334,48 @@ describe("EventContext", () => {
     );
 
     errorSpy.mockRestore();
+  });
+
+  it("keeps hostId on each event and identifies the host by id rather than display name", async () => {
+    (eventApi.fetchEvents as jest.Mock).mockResolvedValueOnce([
+      {
+        ...mockServerEvents[0],
+        id: "10",
+        hostId: "student-taylor",
+        host: "Taylor",
+        roster: [],
+      },
+      {
+        ...mockServerEvents[1],
+        id: "11",
+        hostId: "student-other-taylor",
+        host: "Taylor",
+        roster: [],
+      },
+    ]);
+
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <ProfileProvider
+        startingProfile={{
+          id: "student-taylor",
+          displayName: "Taylor",
+          email: "taylor@calvin.edu",
+          skillLevel: "Intermediate",
+        }}
+      >
+        <EventProvider>{children}</EventProvider>
+      </ProfileProvider>
+    );
+
+    const { result } = await renderHook(() => useEvents(), { wrapper });
+
+    await waitFor(() => {
+      expect(result.current.events).toHaveLength(2);
+    });
+
+    expect(result.current.events[0].hostId).toBe("student-taylor");
+    expect(result.current.events[0].isJoinedByMe).toBe(true);
+    expect(result.current.events[1].hostId).toBe("student-other-taylor");
+    expect(result.current.events[1].isJoinedByMe).toBe(false);
   });
 });

@@ -29,6 +29,7 @@ describe("events API client", () => {
     const mockData = [
       {
         id: "1",
+        hostId: "host-john",
         name: "John D.'s Basketball Game",
         sport: "Basketball",
         venue: "Spoelhof Fieldhouse",
@@ -69,6 +70,7 @@ describe("events API client", () => {
   it("fetches a single event by id", async () => {
     const mockEvent = {
       id: "1",
+      hostId: "host-john",
       name: "John D.'s Basketball Game",
       sport: "Basketball",
       venue: "Spoelhof Fieldhouse",
@@ -105,6 +107,7 @@ describe("events API client", () => {
 
     const createdEvent = {
       id: "3",
+      hostId: "11111111-1111-1111-1111-111111111111",
       name: "Taylor R.'s Volleyball Game",
       ...input,
       joinedCount: 1,

@@ -34,6 +34,7 @@ Tests depend on these. If you rename one, update the tests in the same PR.
 | `cancelled-notice` | Feed | Banner for a joined game that was cancelled |
 | `game-card-<id>` | `GameCard.tsx` | A game card (tap to open details) |
 | `game-card-headcount-<id>` | `GameCard.tsx` | "6/10 joined" text |
+| `game-card-hosting-<id>` | `GameCard.tsx` | "You're hosting" badge on the host's own game |
 | `status-badge` | `StatusBadge.tsx` | Open / Full / Cancelled pill |
 | `event-headcount` | Details (`event/[id].tsx`) | "6/10 players joined" text |
 | `join-leave-button` | Details | Join Game / Leave Game |

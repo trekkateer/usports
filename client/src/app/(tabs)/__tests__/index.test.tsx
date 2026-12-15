@@ -18,6 +18,7 @@ function daysFromNow(days: number, hour: number): string {
 const mockServerEvents: eventApi.ServerEvent[] = [
   {
     id: "1",
+    hostId: "host-john",
     name: "John D.'s Basketball Game",
     sport: "Basketball",
     venue: "Spoelhof Fieldhouse",
@@ -38,6 +39,7 @@ const mockServerEvents: eventApi.ServerEvent[] = [
   },
   {
     id: "2",
+    hostId: "host-alex",
     name: "Alex B.'s Soccer Game",
     sport: "Soccer",
     venue: "Gainey Athletic Complex",

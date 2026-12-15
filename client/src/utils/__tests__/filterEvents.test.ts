@@ -11,6 +11,7 @@ const referenceNow = new Date(2026, 9, 20, 12, 0); // Oct 20, 2026 12:00 local
 function makeEvent(overrides: Partial<Event>): Event {
   return {
     id: "0",
+    hostId: "host-john",
     name: "Test Game",
     sport: "Basketball",
     venue: "Spoelhof Fieldhouse",
