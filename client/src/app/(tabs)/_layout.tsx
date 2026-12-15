@@ -30,8 +30,9 @@ export default function TabsLayout() {
         />
       </NativeTabs.Trigger>
 
-      {/* "Create" tab opens the /host screen */}
-      <NativeTabs.Trigger name="add" role="search" disabled
+      {/* The Host tab opens /host instead of selecting its placeholder route */}
+      <NativeTabs.Trigger
+        name="add"
         listeners={{
           tabPress: (e: any) => {
             e?.preventDefault?.();
@@ -39,6 +40,7 @@ export default function TabsLayout() {
           },
         }}
       >
+        <NativeTabs.Trigger.Label>Host</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           sf={{ default: "plus", selected: "plus" }}
           md="add_circle"
