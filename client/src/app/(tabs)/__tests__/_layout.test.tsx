@@ -3,6 +3,7 @@
 // The tabs are for signed-in students only. Anyone else, including someone who types
 // /profile straight into the address bar, is sent to the sign-in screen.
 import React from "react";
+import { fireEvent } from "@testing-library/react-native";
 import { Text } from "react-native";
 import { renderRouter } from "expo-router/testing-library";
 import TabsLayout from "../_layout";
@@ -14,13 +15,32 @@ jest.mock("../../../context/ProfileContext", () => ({
 }));
 
 // The real tab bar is drawn by the phone's own tab views, which don't exist in tests. Stand in
-// a plain container that just shows the current tab: these tests are about who may see the
-// tabs at all, not how the tab bar looks
+// accessible pressable tabs so the label and navigation behavior can be tested.
 jest.mock("expo-router/unstable-native-tabs", () => {
-  const { createElement } = jest.requireActual<typeof import("react")>("react");
+  const { createElement, Fragment } = jest.requireActual<typeof import("react")>("react");
   const { Slot } = jest.requireActual<typeof import("expo-router")>("expo-router");
-  const Trigger = Object.assign(() => null, { Label: () => null, Icon: () => null });
-  const NativeTabs = Object.assign(() => createElement(Slot), { Trigger });
+  const { Pressable, Text } = jest.requireActual<typeof import("react-native")>("react-native");
+  const Trigger = Object.assign(
+    ({ children, disabled, listeners, name, role }: any) =>
+      createElement(
+        Pressable,
+        {
+          testID: `${role === "search" ? "search" : "tab"}-${name}`,
+          disabled,
+          onPress: () => listeners?.tabPress?.({ preventDefault: jest.fn() }),
+        },
+        children,
+      ),
+    {
+      Label: ({ children }: any) => createElement(Text, null, children),
+      Icon: () => null,
+    },
+  );
+  const NativeTabs = Object.assign(
+    ({ children }: any) =>
+      createElement(Fragment, null, children, createElement(Slot)),
+    { Trigger },
+  );
   return { NativeTabs };
 });
 
@@ -33,12 +53,17 @@ function FakeSignInScreen() {
   return <Text>Sign-in screen</Text>;
 }
 
+function FakeHostScreen() {
+  return <Text>Host a Game screen</Text>;
+}
+
 // Opens the app straight at /profile (as if typed into the address bar)
 function openProfileDirectly() {
   return renderRouter(
     {
       "(tabs)/_layout": TabsLayout,
       "(tabs)/profile": FakeProfileTab,
+      host: FakeHostScreen,
       "sign-in": FakeSignInScreen,
     },
     { initialUrl: "/profile" },
@@ -64,6 +89,17 @@ describe("TabsLayout", () => {
 
     expect(await app.findByText("Profile tab")).toBeTruthy();
     expect(app.queryByText("Sign-in screen")).toBeNull();
+  });
+
+  it("labels Host as a regular tab and opens the Host a Game screen when pressed", async () => {
+    mockSession = { sessionChecked: true, isSignedIn: true };
+
+    const app = await openProfileDirectly();
+
+    expect(app.getByText("Host")).toBeTruthy();
+    fireEvent.press(await app.findByTestId("tab-add"));
+
+    expect(await app.findByText("Host a Game screen")).toBeTruthy();
   });
 
   it("shows nothing until the saved sign-in has been read (web page start-up)", async () => {
