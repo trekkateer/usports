@@ -26,3 +26,23 @@ jobs:
 
       - name: Run Jest test suite on client
         run: npm test --prefix client -- --ci --maxWorkers=2
+
+  test-server:
+    name: Server Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install dependencies from root
+        run: npm ci
+
+      - name: Run Jest test suite on server
+        run: npm test --prefix server -- --ci
