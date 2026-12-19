@@ -22,7 +22,7 @@ USports is organized as a TypeScript monorepo with three main layers:
 - **Server (`server/`):** Node.js + Express 5 REST API organized into `routes/` → `services/` → `repositories/`. Handles auth, events, profiles, profile photo uploads, sports, and push tokens.
 - **Database, Storage & Auth (`supabase/`):** Supabase PostgreSQL (schema migrations in `supabase/migrations/`), Supabase Storage for profile photos, and Supabase Auth.
 
-For the full system walkthrough and file-by-file reference, see [docs/architecture.md](docs/architecture.md) and the [docs/README.md](docs/README.md) index.
+For the full system walkthrough and file-by-file reference, see [docs/Architecture.md](docs/Architecture.md) and the [docs/README.md](docs/README.md) index.
 
 ## Repository Structure
 <pre>
