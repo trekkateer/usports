@@ -111,5 +111,5 @@ GitHub Actions automatically runs `test-client` (Node 20) and `test-server` (Nod
 
 ## Presentation & Resources
 
-- **Google Slides:** [USports Presentation Deck](https://docs.google.com/presentation/d/YOUR_SLIDES_ID/edit) 
+- **Google Slides:** [USports Presentation Deck](https://docs.google.com/presentation/d/1hpVnnsxxzF9UNMhHyDDyCkEhad_VrJ7LoeF49vgDFug/edit?usp=sharing) 
 - **PDF:** [docs/USports%20Presentation.pdf](docs/USports%20Presentation.pdf) 
