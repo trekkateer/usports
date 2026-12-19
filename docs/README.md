@@ -4,7 +4,7 @@ Index of project documentation for **Fall 2026 CS262 Group A** ([trekkateer/uspo
 
 ## Start Here
 * [Repository README](../README.md) — Vision statement, local setup (team DB vs. isolated fork DB), test commands, and top-level layout.
-* [Architecture & Data Flow](architecture.md) — System layers, request/auth lifecycle, API surface, notifications, and detailed repo tree.
+* [Architecture & Data Flow](Architecture.md) — System layers, request/auth lifecycle, API surface, notifications, and detailed repo tree.
 
 ## Product & Design
 * [Product Overview](Product%20Overview.md) — Problem statement, MVP scope, competitive context, functional requirements (`FR-1`–`FR-44`), and user stories.
