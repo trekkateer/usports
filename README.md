@@ -37,7 +37,7 @@ For the full system walkthrough and file-by-file reference, see [docs/architectu
 │   ├── <a href="docs/database-design.md">database-design.md</a>     # ERD, enums &amp; 7-table schema
 │   ├── <a href="docs/CodingStandard.md">CodingStandard.md</a>      # TypeScript, testing &amp; PR conventions
 │   ├── <a href=".github/workflows/ci.yml">.github/workflows/</a>    # CI test pipeline
-│   ├── <a href="docs/architecture.md">Architecture.md</a>   # System architecture &amp; data flow
+│   ├── <a href="docs/Architecture.md">Architecture.md</a>   # System architecture &amp; data flow
 │   └── <a href="docs/usability/">usability/</a>        # Usability testing
 │       ├── <a href="docs/usability/test-script.md">test-script.md</a>     # Test script
 │       └── <a href="docs/usability/test-report.md">test-report.md</a>     # Findings &amp; recent fixes
