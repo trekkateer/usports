@@ -27,20 +27,20 @@ For the full system walkthrough and file-by-file reference, see [docs/architectu
 ## Repository Structure
 <pre>
 .
-├── <a href="client/">client/</a>               # Expo / React Native app
-├── <a href="server/">server/</a>               # Express 5 REST API
-├── <a href="supabase/">supabase/</a>             # Migrations &amp; config
-├── <a href="docs/">docs/</a>                 # Project documentation
-├── <a href="docs/USports%20Presentation.pdf">USports Presentation.pdf</a>  # Presentation slide snapshot│   ├── <a href="docs/README.md">README.md</a>         # Docs index
-│   ├── <a href="docs/Product%20Overview.md">Product Overview.md</a>    # Vision, MVP scope &amp; FR-1..FR-44
-│   ├── <a href="docs/SoftwareDesign.md">SoftwareDesign.md</a>      # SRS/SDD
-│   ├── <a href="docs/database-design.md">database-design.md</a>     # ERD, enums &amp; 7-table schema
-│   ├── <a href="docs/CodingStandard.md">CodingStandard.md</a>      # TypeScript, testing &amp; PR conventions
-│   ├── <a href="docs/Architecture.md">Architecture.md</a>   # System architecture &amp; data flow
-│   ├── <a href=".github/workflows/ci.yml">.github/workflows/</a>    # CI test pipeline
-│   └── <a href="docs/usability/">usability/</a>        # Usability testing
-│       ├── <a href="docs/usability/test-script.md">test-script.md</a>     # Test script
-│       └── <a href="docs/usability/test-report.md">test-report.md</a>     # Findings &amp; recent fixes
+├── <a href="client/">client/</a>                            # Expo / React Native frontend
+├── <a href="server/">server/</a>                            # Express 5 REST API backend
+├── <a href="supabase/">supabase/</a>                          # DB config &amp; SQL migrations
+├── <a href="docs/">docs/</a>                              # Documentation &amp; architecture guides
+│   ├── <a href="docs/README.md">README.md</a>                      # Docs index
+│   ├── <a href="docs/Architecture.md">Architecture.md</a>                # System architecture &amp; data flow
+│   ├── <a href="docs/CodingStandard.md">CodingStandard.md</a>              # Coding conventions &amp; style guide
+│   ├── <a href="docs/Product%20Overview.md">Product Overview.md</a>            # Product scope &amp; requirements
+│   ├── <a href="docs/SoftwareDesign.md">SoftwareDesign.md</a>              # Software design details
+│   ├── <a href="docs/database-design.md">database-design.md</a>             # Database schema &amp; ER notes
+│   └── <a href="docs/USports%20Presentation.pdf">USports Presentation.pdf</a>       # Presentation slide snapshot
+├── <a href=".github/workflows/ci.yml">.github/workflows/ci.yml</a>           # CI test pipeline (Node 20 &amp; 22)
+├── <a href="TeamAContract.md">TeamAContract.md</a>                   # Team working agreement
+└── <a href="package.json">package.json</a>                       # Root workspaces &amp; scripts
 </pre>
 
 ## Running the App
